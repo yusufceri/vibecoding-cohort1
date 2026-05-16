@@ -1,29 +1,82 @@
-# Proje Adı
+# vibecoding-cohort1
 
-vbl1
+A Flask-based AI agent application with a streaming chat interface, conversation assistant, and a tool-calling coding agent.
 
-## Proje Hakkında
+## Setup
 
-Bu proje, çeşitli Python modüllerinden oluşan bir yazılım uygulamasıdır. Projede agent ve asistan dosyaları ile, front-end tarafında ise HTML dosyaları ile kullanıcı ara yüzleri oluşturulmuştur.
+```bash
+# Create and activate virtual environment
+python -m venv .venv
+source .venv/bin/activate
 
-## Kurulum
-
-Projeyi çalıştırmak için gereksinim dosyasındakı paketlerin kurulması gerekmektedir. Bunun için:
-
-```
+# Install dependencies
 pip install -r requirements.txt
+
+# Add your OpenAI API key to a .env file
+echo "OPENAI_API_KEY=sk-..." > .env
+
+# Run the app
+flask --app app run --debug
 ```
 
-komutunu çalıştırarak gerekli tüm bağımlılıkları yükleyebilirsiniz.
+The app runs at `http://localhost:5000`.
 
-## Kullanım
+## Pages
 
-Proje, arka planda `app.py`, `agent.py`, `asistan.py` ve `llm.py` Python dosyaları ve ön yüzde `frontend` klasöründeki HTML dosyaları ile çalışmaktadır. Her bir bileşen spesifik işlemler için tasarlanmıştır.
+| URL | Description |
+|-----|-------------|
+| `/` | Single-shot LLM chat — one prompt, one response |
+| `/asistan` | Conversational assistant with session history |
+| `/agent` | Tool-calling agent with step-by-step UI |
 
-## Katkıda Bulunma
+## Agent Tools
 
-Katkıda bulunmak isteyenler standart bir pull request süreci üzerinden projeye katkıda bulunabilirler.
+The coding agent (`/agent`) has access to the following tools, defined in `backend/tools/__init__.py`:
 
-## Lisans
+### New Tools
 
-Bu projeye ait lisans bilgileri burada yer alacaktır.
+| Tool | Description | Example prompt |
+|------|-------------|----------------|
+| `get_datetime` | Returns the current date and time | "What time is it?" |
+| `calculate` | Evaluates a math expression (`+`, `-`, `*`, `/`, `sqrt`, `pi`) | "What is 15 * 7 + sqrt(144)?" |
+| `get_weather` | Returns simulated weather for any city (random values) | "What's the weather in Tokyo?" |
+| `count_words` | Counts the number of words in a given text | "How many words are in this sentence?" |
+| `reverse_text` | Reverses a string character by character | "Reverse the word 'hello'" |
+
+### Built-in Tools
+
+| Tool | Description |
+|------|-------------|
+| `terminal` | Runs a shell command in `/tmp/agent_workspace` |
+| `dosya_oku` | Reads a file from disk |
+| `dosya_yaz` | Writes content to a file |
+
+## How the Agent Works
+
+Each time you send a prompt, the agent enters a loop:
+
+1. **Step N** — calls the OpenAI API with your prompt and the full tool list
+2. If the model requests a tool, the agent runs it and feeds the result back into the conversation
+3. The loop repeats until the model returns a plain text answer with no tool calls
+
+Each iteration of the loop is displayed as a numbered step in the UI, showing the tool called, its arguments, and its result.
+
+## Project Structure
+
+```
+app.py                  # Flask routes and session management
+agent.py                # Agent class with tool-calling loop
+asistan.py              # Assistant class with conversation history
+llm.py                  # OpenAI client and single-shot streaming
+backend/
+  tools/
+    __init__.py         # TOOL_DEFINITIONS and TOOL_FUNCTIONS for new tools
+frontend/
+  index.html            # LLM chat UI
+  asistan.html          # Assistant chat UI
+  agent.html            # Agent step-by-step UI
+```
+
+## Contributing
+
+Open a pull request with your changes.
