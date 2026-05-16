@@ -42,6 +42,36 @@ The coding agent (`/agent`) has access to the following tools, defined in `backe
 | `get_weather` | Returns simulated weather for any city (random values) | "What's the weather in Tokyo?" |
 | `count_words` | Counts the number of words in a given text | "How many words are in this sentence?" |
 | `reverse_text` | Reverses a string character by character | "Reverse the word 'hello'" |
+| `analyze_review` | Analyzes a product review and returns a structured sentiment evaluation | "Analyze this review: I love this product but delivery was slow." |
+
+#### `analyze_review` — How it works
+
+Accepts any product review text and returns:
+
+- **Sentiment label** — Very Positive / Positive / Neutral / Negative / Very Negative
+- **Star rating** — 1–5 stars derived from the sentiment score
+- **Score** — raw count of positive hits minus negative hits, with negation awareness (`"not great"` counts as negative)
+- **Detected emotions** — Joy, Satisfaction, Frustration, Disappointment, Anger (with intensity: strong / moderate)
+- **Key signals** — up to 6 positive and 6 negative keywords found in the text
+
+Example output:
+```
+=== Product Review Analysis ===
+Sentiment:         Positive
+Star Rating:       ★★★★☆ (4/5)
+Score:             +3 (positive hits: 5, negative hits: 2)
+Review Length:     33 words
+
+Detected Emotions:
+  - Joy (strong)
+  - Satisfaction (moderate)
+  - Frustration (moderate)
+
+Positive Signals:  love, amazing, fast, quality
+Negative Signals:  damaged, not helpful
+```
+
+Implemented in pure Python — no external APIs or ML libraries. Uses a keyword whitelist with negation flipping (`not`, `never`, `didn't`, etc.) to handle phrases like `"not helpful"` correctly.
 
 ### Built-in Tools
 
